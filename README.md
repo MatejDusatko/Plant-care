@@ -80,4 +80,7 @@ cargo fmt --check
 ```
 
 The server is written in Rust. The dashboard uses HTML, CSS, and JavaScript. The ESP32 sketch uses Arduino C++, and the enclosure uses OpenSCAD.
-AI was sometimes used, I am sorry.
+
+## AI assistance
+
+AI tools were used for some parts of this repository, including documentation or code. I apologize for not making that clear earlier.
