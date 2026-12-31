@@ -32,19 +32,19 @@ impl Measurement {
     fn advice(&self) -> Vec<&'static str> {
         let mut a = Vec::new();
         if self.moisture < 30.0 {
-            a.push("Zalij rostlinu");
+            a.push("Water your plant");
         }
         if self.light < 500.0 {
-            a.push("Přesuň rostlinu na světlejší místo");
+            a.push("Move your plant to a brighter spot");
         }
         if self.temperature > 30.0 {
-            a.push("Rostlině je příliš horko");
+            a.push("Your plant is too hot");
         }
         if self.temperature < 15.0 {
-            a.push("Rostlině je příliš chladno");
+            a.push("Your plant is too cold");
         }
         if a.is_empty() {
-            a.push("Rostlina je v pořádku");
+            a.push("Your plant is doing well");
         }
         a
     }
@@ -186,7 +186,7 @@ mod tests {
     #[test]
     fn recommends_care() {
         let mut m = sample();
-        assert_eq!(m.advice(), vec!["Rostlina je v pořádku"]);
+        assert_eq!(m.advice(), vec!["Your plant is doing well"]);
         m.moisture = 20.0;
         m.light = 100.0;
         assert_eq!(m.advice().len(), 2);

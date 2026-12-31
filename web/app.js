@@ -1,21 +1,21 @@
 const $ = id => document.getElementById(id);
 let demo = false, lastAlert = '';
-const fields = [['moisture','💧','Vlhkost půdy','%'],['temperature','🌡','Teplota',' °C'],['humidity','☁','Vlhkost vzduchu','%'],['light','☀','Osvětlení',' lx']];
+const fields = [['moisture','💧','Soil moisture','%'],['temperature','🌡','Temperature',' °C'],['humidity','☁','Air humidity','%'],['light','☀','Light level',' lx']];
 function advice(s) {
   const a=[];
-  if(s.moisture<30) a.push('Zalij rostlinu');
-  if(s.light<500) a.push('Přesuň rostlinu na světlejší místo');
-  if(s.temperature>30) a.push('Rostlině je příliš horko');
-  if(s.temperature<15) a.push('Rostlině je příliš chladno');
+  if(s.moisture<30) a.push('Water your plant');
+  if(s.light<500) a.push('Move your plant to a brighter spot');
+  if(s.temperature>30) a.push('Your plant is too hot');
+  if(s.temperature<15) a.push('Your plant is too cold');
   return a;
 }
 function render(rows) {
-  if(!rows.length) { $('mode').textContent='Čeká na čidlo'; $('advice').textContent='Zatím žádná měření. Připoj čidlo nebo spusť ukázku.'; return; }
+  if(!rows.length) { $('mode').textContent='Waiting for sensor'; $('advice').textContent='No readings yet. Connect a sensor or try sample data.'; return; }
   const s=rows[0], a=advice(s);
-  $('mode').textContent=demo?'Ukázková data':'Živá měření';
-  $('advice').textContent=a.join(' · ') || 'Rostlina je v pořádku';
+  $('mode').textContent=demo?'Sample data':'Live readings';
+  $('advice').textContent=a.join(' · ') || 'Your plant is doing well';
   $('cards').innerHTML=fields.map(([k,icon,label,unit])=>'<article class="card"><span>'+icon+'</span><div class="value">'+s[k]+unit+'</div><small>'+label+'</small></article>').join('');
-  $('updated').textContent='Poslední měření: '+new Date(s.time).toLocaleString('cs-CZ');
+  $('updated').textContent='Last reading: '+new Date(s.time).toLocaleString('en-US');
   const c=$('chart'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
   x.strokeStyle='#dce5d8'; for(let i=0;i<5;i++){let y=10+i*39;x.beginPath();x.moveTo(0,y);x.lineTo(800,y);x.stroke();}
   const points=rows.slice().reverse(); x.strokeStyle='#28734c';x.lineWidth=4;x.beginPath();
@@ -30,8 +30,8 @@ async function refresh(){
     render(Array.from({length:24},(_,i)=>({moisture:24+i,temperature:23,humidity:55,light:740,time:new Date(now-i*3600000).toISOString()})));return;
   }
   try {const r=await fetch('/api/readings');if(!r.ok)throw Error();render(await r.json());}
-  catch {$('mode').textContent='Bez spojení';}
+  catch {$('mode').textContent='Disconnected';}
 }
-$('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'Zpět k čidlu':'Ukázková měření';refresh();};
-$('notify').onclick=async()=>{if(!('Notification' in window)){$('notice').textContent='Prohlížeč oznámení nepodporuje.';return;}const p=await Notification.requestPermission();$('notice').textContent=p==='granted'?'Oznámení jsou povolena při otevřené stránce.':'Oznámení nebyla povolena.';};
+$('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'Back to sensor':'Sample readings';refresh();};
+$('notify').onclick=async()=>{if(!('Notification' in window)){$('notice').textContent='This browser does not support notifications.';return;}const p=await Notification.requestPermission();$('notice').textContent=p==='granted'?'Notifications are enabled while this page is open.':'Notifications were not permitted.';};
 refresh();setInterval(refresh,15000);
